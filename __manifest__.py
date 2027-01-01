@@ -18,6 +18,7 @@ expenses, and operational analytics with role-based access control.
         'views/transitops_vehicle_views.xml',
         'views/transitops_driver_views.xml',
         'views/transitops_trip_views.xml',
+        'views/transitops_maintenance_views.xml',
         'views/transitops_menus.xml',
     ],
     'application': True,

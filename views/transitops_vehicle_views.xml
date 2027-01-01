@@ -74,6 +74,18 @@
                     <field name="status" widget="statusbar" statusbar_visible="available,on_trip,in_shop,retired"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_trips" type="object"
+                                class="oe_stat_button" icon="truck"
+                                groups="transitops.group_transitops_fleet_manager,transitops.group_transitops_dispatcher,transitops.group_transitops_safety_officer,transitops.group_transitops_financial_analyst,transitops.group_transitops_manager">
+                            <field name="trip_count" widget="statinfo" string="Trips"/>
+                        </button>
+                        <button name="action_view_maintenance" type="object"
+                                class="oe_stat_button" icon="wrench"
+                                groups="transitops.group_transitops_fleet_manager,transitops.group_transitops_dispatcher,transitops.group_transitops_safety_officer,transitops.group_transitops_financial_analyst,transitops.group_transitops_manager">
+                            <field name="maintenance_count" widget="statinfo" string="Maintenance"/>
+                        </button>
+                    </div>
                     <widget name="web_ribbon" title="Retired" bg_color="text-bg-danger" invisible="status != 'retired'"/>
                     <div class="oe_title">
                         <label for="registration_number"/>

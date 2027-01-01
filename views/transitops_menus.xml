@@ -26,6 +26,13 @@
               sequence="10"
               groups="transitops.group_transitops_dispatcher,transitops.group_transitops_fleet_manager,transitops.group_transitops_safety_officer,transitops.group_transitops_financial_analyst"/>
 
+    <menuitem id="menu_transitops_maintenance"
+              name="Maintenance"
+              parent="menu_transitops_operations"
+              action="transitops_maintenance_action"
+              sequence="20"
+              groups="transitops.group_transitops_fleet_manager,transitops.group_transitops_dispatcher,transitops.group_transitops_safety_officer,transitops.group_transitops_financial_analyst"/>
+
     <menuitem id="menu_transitops_vehicle"
               name="Vehicles"
               parent="menu_transitops_master"

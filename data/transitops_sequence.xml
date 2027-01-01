@@ -9,4 +9,12 @@
         <field name="company_id" eval="False"/>
     </record>
 
+    <record id="seq_transitops_maintenance" model="ir.sequence">
+        <field name="name">TransitOps Maintenance Reference</field>
+        <field name="code">transitops.maintenance</field>
+        <field name="prefix">MAINT-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
 </odoo>
