@@ -46,6 +46,24 @@ class TransitOpsDriver(models.Model):
         store=True,
     )
     active = fields.Boolean(string='Active', default=True)
+    trip_ids = fields.One2many('transitops.trip', 'driver_id', string='Trips')
+    trip_count = fields.Integer(string='Trip Count', compute='_compute_trip_count')
+
+    @api.depends('trip_ids')
+    def _compute_trip_count(self):
+        for driver in self:
+            driver.trip_count = len(driver.trip_ids)
+
+    def action_view_trips(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Trips - %s') % self.name,
+            'res_model': 'transitops.trip',
+            'view_mode': 'kanban,list,form',
+            'domain': [('driver_id', '=', self.id)],
+            'context': {'default_driver_id': self.id},
+        }
 
     _unique_license_number = models.Constraint(
         'UNIQUE(license_number)',

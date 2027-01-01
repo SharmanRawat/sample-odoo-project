@@ -225,6 +225,7 @@ class TransitOpsTrip(models.Model):
         return super().write(vals)
 
     def unlink(self):
+        self.check_access('unlink')
         for trip in self:
             if trip.state in ('dispatched', 'completed'):
                 raise ValidationError(_(
@@ -233,6 +234,7 @@ class TransitOpsTrip(models.Model):
         return super().unlink()
 
     def action_dispatch(self):
+        self.check_access('write')
         for trip in self:
             trip._validate_for_dispatch()
             vehicle = trip.vehicle_id.sudo()
@@ -253,6 +255,7 @@ class TransitOpsTrip(models.Model):
         return True
 
     def action_complete(self):
+        self.check_access('write')
         for trip in self:
             if trip.state != 'dispatched':
                 raise ValidationError(_('Only a dispatched trip can be completed.'))
@@ -287,6 +290,7 @@ class TransitOpsTrip(models.Model):
         return True
 
     def action_cancel(self):
+        self.check_access('write')
         for trip in self:
             if trip.state not in ('draft', 'dispatched'):
                 raise ValidationError(_('Only a draft or dispatched trip can be cancelled.'))

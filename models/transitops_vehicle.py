@@ -66,11 +66,29 @@ class TransitOpsVehicle(models.Model):
         tracking=True,
     )
     active = fields.Boolean(string='Active', default=True)
+    trip_ids = fields.One2many('transitops.trip', 'vehicle_id', string='Trips')
+    maintenance_ids = fields.One2many('transitops.maintenance', 'vehicle_id', string='Maintenance Logs')
+    trip_count = fields.Integer(string='Trip Count', compute='_compute_operation_counts')
+    maintenance_count = fields.Integer(string='Maintenance Count', compute='_compute_operation_counts')
 
     _unique_registration_number = models.Constraint(
         'UNIQUE(registration_number)',
         'The vehicle registration number must be unique.',
     )
+
+    @api.depends('registration_number', 'name')
+    def _compute_display_name(self):
+        for vehicle in self:
+            if vehicle.registration_number and vehicle.name:
+                vehicle.display_name = f'{vehicle.registration_number} - {vehicle.name}'
+            else:
+                vehicle.display_name = vehicle.registration_number or vehicle.name or ''
+
+    @api.depends('trip_ids', 'maintenance_ids')
+    def _compute_operation_counts(self):
+        for vehicle in self:
+            vehicle.trip_count = len(vehicle.trip_ids)
+            vehicle.maintenance_count = len(vehicle.maintenance_ids)
 
     @api.constrains('max_load_capacity', 'odometer', 'acquisition_cost')
     def _check_positive_values(self):
@@ -105,5 +123,34 @@ class TransitOpsVehicle(models.Model):
 
     def action_mark_available(self):
         for vehicle in self:
-            if vehicle.status == 'retired':
+            if vehicle.status == 'in_shop' and self.env['transitops.maintenance'].sudo().search_count([
+                ('vehicle_id', '=', vehicle.id),
+                ('state', '=', 'open'),
+            ]):
+                raise ValidationError(_(
+                    'Vehicle %s has an open maintenance log. Close the maintenance first.'
+                ) % vehicle.registration_number)
+            if vehicle.status in ('in_shop', 'retired'):
                 vehicle.status = 'available'
+
+    def action_view_trips(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Trips - %s') % self.registration_number,
+            'res_model': 'transitops.trip',
+            'view_mode': 'kanban,list,form',
+            'domain': [('vehicle_id', '=', self.id)],
+            'context': {'default_vehicle_id': self.id},
+        }
+
+    def action_view_maintenance(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Maintenance - %s') % self.registration_number,
+            'res_model': 'transitops.maintenance',
+            'view_mode': 'kanban,list,form',
+            'domain': [('vehicle_id', '=', self.id)],
+            'context': {'default_vehicle_id': self.id},
+        }

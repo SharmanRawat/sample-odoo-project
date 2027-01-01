@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="transitops_maintenance_view_list" model="ir.ui.view">
+        <field name="name">transitops.maintenance.list</field>
+        <field name="model">transitops.maintenance</field>
+        <field name="arch" type="xml">
+            <list string="Maintenance Logs">
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="description"/>
+                <field name="maintenance_type"/>
+                <field name="date_start"/>
+                <field name="cost"/>
+                <field name="date_closed"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'open'"
+                       decoration-success="state == 'closed'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="transitops_maintenance_view_kanban" model="ir.ui.view">
+        <field name="name">transitops.maintenance.kanban</field>
+        <field name="model">transitops.maintenance</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="description"/>
+                <field name="maintenance_type"/>
+                <field name="cost"/>
+                <field name="date_start"/>
+                <field name="state"/>
+                <progressbar field="state" colors='{"open": "warning", "closed": "success", "cancelled": "secondary"}'/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <field name="name" class="fw-bolder"/>
+                            <field name="state" widget="badge"
+                                   decoration-warning="state == 'open'"
+                                   decoration-success="state == 'closed'"
+                                   decoration-muted="state == 'cancelled'"/>
+                        </div>
+                        <div class="fw-semibold mb-1"><field name="description"/></div>
+                        <div class="small text-muted mb-1">
+                            <i class="fa fa-truck me-1"/><field name="vehicle_id"/>
+                        </div>
+                        <div class="small mb-2">
+                            Cost: <field name="cost"/>
+                        </div>
+                        <footer class="d-flex gap-1 pt-2 border-top" t-if="!selection_mode">
+                            <button type="object" name="action_close" string="Close"
+                                    class="btn btn-primary btn-sm"
+                                    invisible="state != 'open'"
+                                    groups="transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                            <button type="object" name="action_cancel" string="Cancel"
+                                    class="btn btn-outline-danger btn-sm"
+                                    invisible="state != 'open'"
+                                    groups="transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="transitops_maintenance_view_form" model="ir.ui.view">
+        <field name="name">transitops.maintenance.form</field>
+        <field name="model">transitops.maintenance</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Log">
+                <header>
+                    <button name="action_close" type="object"
+                            string="Close Maintenance" class="btn-primary"
+                            invisible="state != 'open'"
+                            groups="transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" class="btn-secondary"
+                            invisible="state != 'open'"
+                            groups="transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,closed,cancelled"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Closed" bg_color="text-bg-success" invisible="state != 'closed'"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancelled'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Maintenance Details">
+                            <field name="vehicle_id"
+                                   domain="[('status', '=', 'available')]"
+                                   readonly="state != 'open'"/>
+                            <field name="description"/>
+                            <field name="maintenance_type"/>
+                            <field name="cost"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Schedule &amp; Notes">
+                            <field name="date_start" readonly="state != 'open'"/>
+                            <field name="date_closed"/>
+                            <field name="notes"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="transitops_maintenance_view_search" model="ir.ui.view">
+        <field name="name">transitops.maintenance.search</field>
+        <field name="model">transitops.maintenance</field>
+        <field name="arch" type="xml">
+            <search string="Search Maintenance Logs">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="vehicle_id"/>
+                <separator/>
+                <filter name="filter_open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="filter_closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                <filter name="filter_cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter name="group_by_type" string="Maintenance Type" context="{'group_by': 'maintenance_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="transitops_maintenance_action" model="ir.actions.act_window">
+        <field name="name">Maintenance</field>
+        <field name="res_model">transitops.maintenance</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="transitops_maintenance_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smaller">
+                Create a maintenance log to move an available vehicle into In Shop.
+            </p>
+        </field>
+    </record>
+
+</odoo>

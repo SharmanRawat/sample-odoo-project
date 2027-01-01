@@ -75,6 +75,13 @@
                     <field name="status" widget="statusbar" statusbar_visible="available,on_trip,off_duty,suspended"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_trips" type="object"
+                                class="oe_stat_button" icon="road"
+                                groups="transitops.group_transitops_fleet_manager,transitops.group_transitops_dispatcher,transitops.group_transitops_safety_officer,transitops.group_transitops_financial_analyst,transitops.group_transitops_manager">
+                            <field name="trip_count" widget="statinfo" string="Trips"/>
+                        </button>
+                    </div>
                     <widget name="web_ribbon" title="Suspended" bg_color="text-bg-danger" invisible="status != 'suspended'"/>
                     <widget name="web_ribbon" title="License Expired" bg_color="text-bg-warning" invisible="is_license_valid or status == 'suspended'"/>
                     <div class="oe_title">
