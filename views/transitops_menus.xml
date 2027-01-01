@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem id="menu_transitops_root"
+              name="TransitOps"
+              sequence="10"/>
+
+    <menuitem id="menu_transitops_operations"
+              name="Operations"
+              parent="menu_transitops_root"
+              sequence="10"/>
+
+    <menuitem id="menu_transitops_master"
+              name="Master Data"
+              parent="menu_transitops_root"
+              sequence="20"/>
+
+    <menuitem id="menu_transitops_reporting"
+              name="Reporting"
+              parent="menu_transitops_root"
+              sequence="30"/>
+</odoo>
