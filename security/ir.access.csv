@@ -1,1 +1,6 @@
 id,name,model_id,group_id/id,operation,domain
+access_transitops_vehicle_fleet_manager,transitops.vehicle fleet manager,transitops.vehicle,transitops.group_transitops_fleet_manager,crud,
+access_transitops_vehicle_dispatcher,transitops.vehicle dispatcher,transitops.vehicle,transitops.group_transitops_dispatcher,r,
+access_transitops_vehicle_safety_officer,transitops.vehicle safety officer,transitops.vehicle,transitops.group_transitops_safety_officer,r,
+access_transitops_vehicle_financial_analyst,transitops.vehicle financial analyst,transitops.vehicle,transitops.group_transitops_financial_analyst,r,
+access_transitops_vehicle_admin,transitops.vehicle admin,transitops.vehicle,transitops.group_transitops_manager,crud,
