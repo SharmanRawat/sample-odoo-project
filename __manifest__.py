@@ -13,8 +13,9 @@ expenses, and operational analytics with role-based access control.
     'author': 'TransitOps Team',
     'data': [
         'security/transitops_security.xml',
-        'security/ir.access.csv',
+        'views/transitops_vehicle_views.xml',
         'views/transitops_menus.xml',
+        'security/ir.access.csv',
     ],
     'application': True,
     'license': 'LGPL-3',

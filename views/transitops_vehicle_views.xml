@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="transitops_vehicle_view_list" model="ir.ui.view">
+        <field name="name">transitops.vehicle.list</field>
+        <field name="model">transitops.vehicle</field>
+        <field name="arch" type="xml">
+            <list string="Vehicles">
+                <field name="registration_number"/>
+                <field name="name"/>
+                <field name="vehicle_type"/>
+                <field name="max_load_capacity"/>
+                <field name="odometer"/>
+                <field name="region"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'available'"
+                       decoration-info="status == 'on_trip'"
+                       decoration-warning="status == 'in_shop'"
+                       decoration-danger="status == 'retired'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="transitops_vehicle_view_form" model="ir.ui.view">
+        <field name="name">transitops.vehicle.form</field>
+        <field name="model">transitops.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="Vehicle">
+                <header>
+                    <button name="action_mark_available" type="object"
+                            string="Mark Available" class="btn-primary"
+                            invisible="status not in ('in_shop', 'retired')"/>
+                    <button name="action_retire" type="object"
+                            string="Retire Vehicle" class="btn-secondary"
+                            invisible="status in ('on_trip', 'retired')"/>
+                    <field name="status" widget="statusbar" statusbar_visible="available,on_trip,in_shop,retired"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Retired" bg_color="text-bg-danger" invisible="status != 'retired'"/>
+                    <div class="oe_title">
+                        <label for="registration_number"/>
+                        <h1>
+                            <field name="registration_number" placeholder="e.g. GJ-01-AB-1234"/>
+                        </h1>
+                        <field name="name" placeholder="Vehicle Name / Model"/>
+                    </div>
+                    <group>
+                        <group string="Vehicle Details">
+                            <field name="vehicle_type"/>
+                            <field name="max_load_capacity"/>
+                            <field name="odometer"/>
+                            <field name="region"/>
+                        </group>
+                        <group string="Financials &amp; Lifecycle">
+                            <field name="acquisition_cost"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="transitops_vehicle_view_search" model="ir.ui.view">
+        <field name="name">transitops.vehicle.search</field>
+        <field name="model">transitops.vehicle</field>
+        <field name="arch" type="xml">
+            <search string="Search Vehicles">
+                <field name="registration_number"/>
+                <field name="name"/>
+                <field name="region"/>
+                <separator/>
+                <filter name="filter_available" string="Available" domain="[('status', '=', 'available')]"/>
+                <filter name="filter_on_trip" string="On Trip" domain="[('status', '=', 'on_trip')]"/>
+                <filter name="filter_in_shop" string="In Shop" domain="[('status', '=', 'in_shop')]"/>
+                <filter name="filter_retired" string="Retired" domain="[('status', '=', 'retired')]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_by_vehicle_type" string="Vehicle Type" context="{'group_by': 'vehicle_type'}"/>
+                    <filter name="group_by_region" string="Region" context="{'group_by': 'region'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="transitops_vehicle_action" model="ir.actions.act_window">
+        <field name="name">Vehicles</field>
+        <field name="res_model">transitops.vehicle</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smaller">
+                Register your first vehicle to start managing your fleet.
+            </p>
+        </field>
+    </record>
+
+</odoo>

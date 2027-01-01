@@ -1,1 +1,1 @@
-# TransitOps models
+from . import transitops_vehicle
