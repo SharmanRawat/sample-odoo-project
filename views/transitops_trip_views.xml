@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="transitops_trip_view_list" model="ir.ui.view">
+        <field name="name">transitops.trip.list</field>
+        <field name="model">transitops.trip</field>
+        <field name="arch" type="xml">
+            <list string="Trips">
+                <field name="name"/>
+                <field name="source"/>
+                <field name="destination"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <field name="cargo_weight"/>
+                <field name="planned_distance"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == 'draft'"
+                       decoration-info="state == 'dispatched'"
+                       decoration-success="state == 'completed'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="transitops_trip_view_kanban" model="ir.ui.view">
+        <field name="name">transitops.trip.kanban</field>
+        <field name="model">transitops.trip</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="state"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <field name="cargo_weight"/>
+                <field name="planned_distance"/>
+                <field name="source"/>
+                <field name="destination"/>
+                <progressbar field="state" colors='{"draft": "secondary", "dispatched": "info", "completed": "success", "cancelled": "danger"}'/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <field name="name" class="fw-bolder fs-6"/>
+                            <span class="badge rounded-pill text-bg-secondary">
+                                <field name="state"/>
+                            </span>
+                        </div>
+                        <div class="mb-2 small">
+                            <strong><field name="source"/></strong>
+                            <i class="fa fa-long-arrow-right mx-1"/>
+                            <strong><field name="destination"/></strong>
+                        </div>
+                        <div class="small text-muted mb-1">
+                            <i class="fa fa-truck me-1"/>
+                            <field name="vehicle_id"/>
+                        </div>
+                        <div class="small text-muted mb-2">
+                            <i class="fa fa-user me-1"/>
+                            <field name="driver_id"/>
+                        </div>
+                        <div class="small mb-2">
+                            Cargo: <field name="cargo_weight"/> kg
+                            <span class="ms-2">Dist: <field name="planned_distance"/> km</span>
+                        </div>
+                        <footer class="d-flex flex-wrap gap-1 pt-2 border-top" t-if="!selection_mode">
+                            <button type="object" name="action_dispatch" string="Dispatch"
+                                    class="btn btn-primary btn-sm"
+                                    invisible="state != 'draft'"
+                                    groups="transitops.group_transitops_dispatcher,transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                            <button type="object" name="action_complete" string="Complete"
+                                    class="btn btn-success btn-sm"
+                                    invisible="state != 'dispatched'"
+                                    groups="transitops.group_transitops_dispatcher,transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                            <button type="object" name="action_cancel" string="Cancel"
+                                    class="btn btn-outline-danger btn-sm"
+                                    invisible="state not in ('draft', 'dispatched')"
+                                    groups="transitops.group_transitops_dispatcher,transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="transitops_trip_view_form" model="ir.ui.view">
+        <field name="name">transitops.trip.form</field>
+        <field name="model">transitops.trip</field>
+        <field name="arch" type="xml">
+            <form string="Trip">
+                <header>
+                    <button name="action_dispatch" type="object"
+                            string="Dispatch" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="transitops.group_transitops_dispatcher,transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                    <button name="action_complete" type="object"
+                            string="Complete" class="btn-primary"
+                            invisible="state != 'dispatched'"
+                            groups="transitops.group_transitops_dispatcher,transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" class="btn-secondary"
+                            invisible="state not in ('draft', 'dispatched')"
+                            groups="transitops.group_transitops_dispatcher,transitops.group_transitops_fleet_manager,transitops.group_transitops_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,dispatched,completed,cancelled"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancelled'"/>
+                    <widget name="web_ribbon" title="Completed" bg_color="text-bg-success" invisible="state != 'completed'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'dispatched'">
+                        Trip is <strong>Dispatched</strong>. Enter the <strong>Final Odometer</strong> and
+                        <strong>Fuel Consumed</strong> below, then click <strong>Complete</strong>.
+                    </div>
+                    <group>
+                        <group string="Route &amp; Planning">
+                            <field name="source" readonly="state != 'draft'"/>
+                            <field name="destination" readonly="state != 'draft'"/>
+                            <field name="planned_distance" readonly="state != 'draft'"/>
+                            <field name="dispatch_date"/>
+                            <field name="completion_date"/>
+                        </group>
+                        <group string="Assignment">
+                            <field name="vehicle_id"
+                                   domain="[('status', '=', 'available')]"
+                                   readonly="state != 'draft'"/>
+                            <field name="vehicle_max_load_capacity"/>
+                            <field name="driver_id"
+                                   domain="[('status', '=', 'available'), ('is_license_valid', '=', True)]"
+                                   readonly="state != 'draft'"/>
+                            <field name="driver_license_expiry"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Cargo &amp; Revenue">
+                            <field name="cargo_weight" readonly="state != 'draft'"/>
+                            <field name="revenue"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Completion Details">
+                            <field name="start_odometer"/>
+                            <field name="final_odometer" readonly="state != 'dispatched'"/>
+                            <field name="fuel_consumed" readonly="state != 'dispatched'"/>
+                            <field name="distance_traveled"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="transitops_trip_view_search" model="ir.ui.view">
+        <field name="name">transitops.trip.search</field>
+        <field name="model">transitops.trip</field>
+        <field name="arch" type="xml">
+            <search string="Search Trips">
+                <field name="name"/>
+                <field name="source"/>
+                <field name="destination"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_dispatched" string="Dispatched" domain="[('state', '=', 'dispatched')]"/>
+                <filter name="filter_completed" string="Completed" domain="[('state', '=', 'completed')]"/>
+                <filter name="filter_cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter name="group_by_driver" string="Driver" context="{'group_by': 'driver_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="transitops_trip_action" model="ir.actions.act_window">
+        <field name="name">Trips</field>
+        <field name="res_model">transitops.trip</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="transitops_trip_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smaller">
+                Create a trip to dispatch an available vehicle and driver.
+            </p>
+        </field>
+    </record>
+
+</odoo>
