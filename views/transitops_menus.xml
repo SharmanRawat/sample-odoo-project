@@ -18,4 +18,11 @@
               name="Reporting"
               parent="menu_transitops_root"
               sequence="30"/>
+
+    <menuitem id="menu_transitops_driver"
+              name="Drivers"
+              parent="menu_transitops_master"
+              action="transitops_driver_action"
+              sequence="20"
+              groups="transitops.group_transitops_safety_officer,transitops.group_transitops_fleet_manager,transitops.group_transitops_dispatcher,transitops.group_transitops_financial_analyst"/>
 </odoo>

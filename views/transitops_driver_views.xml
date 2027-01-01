@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="transitops_driver_view_list" model="ir.ui.view">
+        <field name="name">transitops.driver.list</field>
+        <field name="model">transitops.driver</field>
+        <field name="arch" type="xml">
+            <list string="Drivers">
+                <field name="name"/>
+                <field name="license_number"/>
+                <field name="license_category"/>
+                <field name="license_expiry_date"/>
+                <field name="contact_number"/>
+                <field name="safety_score"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'available'"
+                       decoration-info="status == 'on_trip'"
+                       decoration-warning="status == 'off_duty'"
+                       decoration-danger="status == 'suspended'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="transitops_driver_view_form" model="ir.ui.view">
+        <field name="name">transitops.driver.form</field>
+        <field name="model">transitops.driver</field>
+        <field name="arch" type="xml">
+            <form string="Driver">
+                <header>
+                    <button name="action_set_available" type="object"
+                            string="Set Available" class="btn-primary"
+                            invisible="status in ('available', 'on_trip')"/>
+                    <button name="action_set_off_duty" type="object"
+                            string="Set Off Duty" class="btn-secondary"
+                            invisible="status not in ('available', 'suspended')"/>
+                    <button name="action_suspend" type="object"
+                            string="Suspend" class="btn-secondary"
+                            invisible="status in ('on_trip', 'suspended')"/>
+                    <field name="status" widget="statusbar" statusbar_visible="available,on_trip,off_duty,suspended"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Suspended" bg_color="text-bg-danger" invisible="status != 'suspended'"/>
+                    <widget name="web_ribbon" title="License Expired" bg_color="text-bg-warning" invisible="is_license_valid or status == 'suspended'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Driver Full Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="License Information">
+                            <field name="license_number"/>
+                            <field name="license_category"/>
+                            <field name="license_expiry_date"/>
+                            <field name="is_license_valid"/>
+                        </group>
+                        <group string="Contact &amp; Safety">
+                            <field name="contact_number"/>
+                            <field name="safety_score"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="transitops_driver_view_search" model="ir.ui.view">
+        <field name="name">transitops.driver.search</field>
+        <field name="model">transitops.driver</field>
+        <field name="arch" type="xml">
+            <search string="Search Drivers">
+                <field name="name"/>
+                <field name="license_number"/>
+                <field name="contact_number"/>
+                <separator/>
+                <filter name="filter_available" string="Available" domain="[('status', '=', 'available')]"/>
+                <filter name="filter_expired" string="Expired License" domain="[('is_license_valid', '=', False)]"/>
+                <filter name="filter_suspended" string="Suspended" domain="[('status', '=', 'suspended')]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_by_license_category" string="License Category" context="{'group_by': 'license_category'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="transitops_driver_action" model="ir.actions.act_window">
+        <field name="name">Drivers</field>
+        <field name="res_model">transitops.driver</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smaller">
+                Add a driver profile to track license compliance and safety scores.
+            </p>
+        </field>
+    </record>
+
+</odoo>
